@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# O jogo e o main.js original dele: baixados por `npm run jogo`, nunca versionados (são da Supercell).
+public/laser/
+.data/
+
+.env*

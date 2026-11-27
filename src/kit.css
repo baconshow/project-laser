@@ -1,0 +1,91 @@
+/* O mínimo do kit visual que o fliperama usa: a letra Lilita One (a do jogo), o texto de HUD
+   branco com contorno preto e a placa cinza inclinada do botão do canto. --e é um pixel da régua:
+   o fliperama o fixa em 1px. */
+:root {
+  color-scheme: dark;
+  --font-lilita: "Lilita One";
+  --color-lime: #d2ff00;
+  --placa: #353b51;
+  --placa-pe: #323144;
+  --placa-topo-baixa: #5d5773;
+  --placa-base: #282b3b;
+  --placa-brilho: #7d6f92;
+}
+
+html,
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+}
+body {
+  font-family: var(--font-lilita), system-ui, sans-serif;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Só para leitor de tela. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Lilita One, branca, contorno preto por trás da letra e sombra dura curta. */
+.hud-txt {
+  font-family: var(--font-lilita), sans-serif;
+  font-size: calc(18.6 * var(--e));
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  -webkit-text-stroke: calc(2.8 * var(--e)) #000;
+  paint-order: stroke fill;
+  text-shadow: 0 calc(1.3 * var(--e)) 0 #000;
+}
+
+/* A forma inclinada fica atrás; o conteúdo nunca entorta. */
+.placa {
+  --incl: -5deg;
+  --topo: calc(3.8 * var(--e));
+  --baixo: calc(4.4 * var(--e));
+  --cor: var(--placa);
+  --cor-2: var(--placa-pe);
+  --chapa: 54%;
+  --pe: 88%;
+  --cor-topo: var(--placa-topo-baixa);
+  --cor-base: var(--placa-base);
+  --cor-brilho: var(--placa-brilho);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: scale 100ms ease-out;
+}
+.placa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(3.2 * var(--e));
+  background:
+    linear-gradient(to bottom left, var(--cor-brilho) 50%, transparent 51%) 100% 0 / calc(8.5 * var(--e)) calc(8.5 * var(--e)) no-repeat,
+    linear-gradient(var(--cor-topo), var(--cor-topo)) 0 0 / 100% var(--topo) no-repeat,
+    linear-gradient(var(--cor-base), var(--cor-base)) 0 100% / 100% var(--baixo) no-repeat,
+    linear-gradient(var(--cor) var(--chapa), var(--cor-2) var(--pe));
+  box-shadow:
+    0 0 0 calc(2.3 * var(--e)) #020106,
+    0 calc(1 * var(--e)) 0 calc(2.3 * var(--e)) #020106,
+    0 calc(4.7 * var(--e)) 0 calc(2.3 * var(--e)) rgb(0 0 0 / 0.45);
+  transform: skewX(var(--incl));
+}
