@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { criarBotao } from "./teclado";
+import { criarBotao, criarTeclado, TIRO } from "./teclado";
 
 /** Um botão com a lista do que foi mandado ao jogo. */
 function montar() {
@@ -112,5 +112,85 @@ describe("botão do Laser", () => {
     // Solto e sem fila, largar de novo não manda nada.
     botao.largar();
     expect(mandado).toEqual(["keydown", "keyup"]);
+  });
+});
+
+/**
+ * Um quadro de mentira com o jogo dentro. Como no navegador, recarregar mantém o mesmo objeto de janela, troca
+ * o documento e leva embora os ouvintes da carga anterior.
+ */
+function quadroFalso() {
+  let alvo = new EventTarget();
+  const mandado: string[] = [];
+  class KeyboardEvent extends Event {
+    readonly key: string;
+    constructor(tipo: string, init: KeyboardEventInit) {
+      super(tipo, init);
+      this.key = init.key ?? "";
+    }
+  }
+  const janela = {
+    KeyboardEvent,
+    document: { URL: "http://localhost/laser/index.html", readyState: "complete" },
+    addEventListener: (tipo: string, ouvinte: EventListener) => alvo.addEventListener(tipo, ouvinte),
+    removeEventListener: (tipo: string, ouvinte: EventListener) => alvo.removeEventListener(tipo, ouvinte),
+    dispatchEvent(ev: Event) {
+      if (ev instanceof KeyboardEvent) mandado.push(`${ev.type} ${ev.key}`);
+      return alvo.dispatchEvent(ev);
+    },
+  };
+  const iframe = { contentWindow: janela, contentDocument: janela.document };
+  return {
+    quadro: { current: iframe as unknown as HTMLIFrameElement },
+    mandado,
+    passarQuadro: () => alvo.dispatchEvent(new Event("laser:tempo")),
+    recarregar() {
+      alvo = new EventTarget();
+      janela.document = { ...janela.document };
+      iframe.contentDocument = janela.document;
+    },
+  };
+}
+
+describe("teclado do Laser", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("o tiro solta no ritmo dos quadros do jogo", () => {
+    const { quadro, mandado, passarQuadro } = quadroFalso();
+    const teclado = criarTeclado(quadro);
+    teclado.tocar(TIRO);
+    expect(mandado).toEqual(["keydown  "]);
+    passarQuadro();
+    passarQuadro();
+    expect(mandado).toEqual(["keydown  ", "keyup  "]);
+  });
+
+  test("depois de o jogo recarregar (EXIT GAME), volta a ouvir os quadros na carga nova", () => {
+    const { quadro, mandado, passarQuadro, recarregar } = quadroFalso();
+    const teclado = criarTeclado(quadro);
+    teclado.tocar(TIRO);
+    passarQuadro();
+    passarQuadro();
+    recarregar();
+    teclado.tocar(TIRO);
+    passarQuadro();
+    passarQuadro();
+    // Sem ouvir a carga nova, a soltura só sairia pela espera de 120 ms, e o próximo tiro atrasaria.
+    expect(mandado).toEqual(["keydown  ", "keyup  ", "keydown  ", "keyup  "]);
+  });
+
+  test("jogo de outra origem: nada é mandado e nada quebra", () => {
+    const iframe = { contentDocument: null, contentWindow: {} } as unknown as HTMLIFrameElement;
+    const teclado = criarTeclado({ current: iframe });
+    expect(() => {
+      teclado.tocar(TIRO);
+      teclado.mover(["ArrowLeft"]);
+      teclado.desligar();
+    }).not.toThrow();
   });
 });

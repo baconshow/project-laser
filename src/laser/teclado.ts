@@ -2,6 +2,7 @@
 // (apertada ou solta) e olha uma vez por quadro: não precisa de repetição, precisa de soltar.
 import type { RefObject } from "react";
 import { trocar, type Seta } from "./alavanca";
+import { janelaDoJogo, type JanelaDoJogo } from "./janela-do-jogo";
 
 const CODIGOS = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, " ": 32 } as const;
 type Tecla = keyof typeof CODIGOS;
@@ -20,7 +21,6 @@ const SEM_QUADRO_MS = 120;
 const FILA_MAX = 6;
 
 type Quadro = RefObject<HTMLIFrameElement | null>;
-type Janela = Window & typeof globalThis;
 
 export interface BotaoDoJogo {
   /** O dedo quer a tecla apertada (ou solta) a partir de agora. */
@@ -94,7 +94,8 @@ export interface Teclado {
 /** O teclado de mentira de uma partida: sabe o que está apertado e nunca deixa tecla presa. */
 export function criarTeclado(quadro: Quadro): Teclado {
   let setas: readonly Seta[] = [];
-  let ouvindo: Window | null = null;
+  /** Onde o aviso de quadro está sendo ouvido: a janela e o documento da carga em que o ouvinte entrou. */
+  let ouvindo: { janela: JanelaDoJogo; doc: Document } | null = null;
 
   const botoes: Record<Botao, BotaoDoJogo> = {
     ArrowUp: criarBotao((tipo) => mandar("ArrowUp", tipo)),
@@ -104,13 +105,27 @@ export function criarTeclado(quadro: Quadro): Teclado {
   const todos = Object.values(botoes);
   const aCadaQuadro = () => todos.forEach((botao) => botao.quadro());
 
-  /** A janela do jogo. Se o quadro foi recarregado, a janela é outra: o aviso de quadro passa a ser ouvido nela. */
+  function pararDeOuvir() {
+    try {
+      ouvindo?.janela.removeEventListener("laser:tempo", aCadaQuadro);
+    } catch {
+      // A janela recarregou para outra origem (página de erro): o ouvinte foi embora com o documento antigo.
+    }
+    ouvindo = null;
+  }
+  /**
+   * A janela do jogo, ou null se a página não alcança. Recarregado (EXIT GAME), o quadro tem a mesma janela e
+   * outro documento, e o ouvinte da carga anterior se perdeu: é pelo documento que se sabe quando ouvir de novo.
+   */
   function janela() {
-    const win = (quadro.current?.contentWindow ?? null) as Janela | null;
-    if (win === ouvindo) return win;
-    ouvindo?.removeEventListener("laser:tempo", aCadaQuadro);
-    win?.addEventListener("laser:tempo", aCadaQuadro);
-    ouvindo = win;
+    const win = janelaDoJogo(quadro.current);
+    const doc = win?.document ?? null;
+    if (ouvindo && ouvindo.doc === doc) return win;
+    pararDeOuvir();
+    if (win && doc) {
+      win.addEventListener("laser:tempo", aCadaQuadro);
+      ouvindo = { janela: win, doc };
+    }
     return win;
   }
   function mandar(tecla: Tecla, tipo: Tipo) {
@@ -129,8 +144,13 @@ export function criarTeclado(quadro: Quadro): Teclado {
     for (const seta of soltar) mandar(seta, "keyup");
     for (const seta of apertar) mandar(seta, "keydown");
   }
-  const apertar = (botao: Botao) => botoes[botao].pedir(true);
-  const soltar = (botao: Botao) => botoes[botao].pedir(false);
+  /** Antes de pedir, garante o aviso de quadro ouvido na carga atual: o pedido pode estar esperando por ele. */
+  function pedir(botao: Botao, apertada: boolean) {
+    janela();
+    botoes[botao].pedir(apertada);
+  }
+  const apertar = (botao: Botao) => pedir(botao, true);
+  const soltar = (botao: Botao) => pedir(botao, false);
   function tocar(botao: Botao) {
     apertar(botao);
     soltar(botao);
@@ -141,8 +161,7 @@ export function criarTeclado(quadro: Quadro): Teclado {
   }
   function desligar() {
     soltarTudo();
-    ouvindo?.removeEventListener("laser:tempo", aCadaQuadro);
-    ouvindo = null;
+    pararDeOuvir();
   }
   return { mover, apertar, soltar, tocar, soltarTudo, desligar };
 }

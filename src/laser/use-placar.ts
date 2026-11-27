@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { janelaDoJogo, jogoCarregado } from "./janela-do-jogo";
 import { ocupaATela, semErro, telaCheiaAceita } from "./orientacao";
 import { abater, comecar, contaDistancia, deixarPassar, encerrar, morrer, voar, ZERADO, type Placar } from "./placar";
 import { VIBRA, vibrar } from "./vibrar";
@@ -108,21 +109,31 @@ export function usePlacar() {
         setPlacar((p) => encerrar(p, detalhe<number>(e)));
       },
       "laser:telacheia": telaCheia,
-      "laser:sair": () => el.contentWindow?.location.reload(),
+      "laser:sair": () => janelaDoJogo(el)?.location.reload(),
     };
     function calar() {
-      for (const [nome, fazer] of Object.entries(avisos)) janela?.removeEventListener(nome, fazer);
-      janela?.removeEventListener("keydown", aperta);
-      janela?.removeEventListener("keyup", solta);
-      janela?.removeEventListener("blur", larga);
-      for (const g of GESTOS) janela?.removeEventListener(g, gesto);
+      const antiga = janela;
+      janela = null;
+      if (!antiga) return;
+      try {
+        for (const [nome, fazer] of Object.entries(avisos)) antiga.removeEventListener(nome, fazer);
+        antiga.removeEventListener("keydown", aperta);
+        antiga.removeEventListener("keyup", solta);
+        antiga.removeEventListener("blur", larga);
+        for (const g of GESTOS) antiga.removeEventListener(g, gesto);
+      } catch {
+        // O quadro recarregou para outra origem (página de erro): os ouvintes foram embora com o documento antigo.
+      }
     }
     function ouvir() {
       calar();
       larga();
       vivo = false;
       conversa = false;
-      janela = el!.contentWindow;
+      janela = janelaDoJogo(el);
+      // Jogo de outra origem, ou página de erro no quadro: a página não alcança a janela dele, e o fliperama fica sem
+      // placar, sem controles e sem teclas. Só o aviso diz por quê.
+      if (!janela) console.warn("Project Laser: o jogo não abriu na mesma origem da página; placar e controles desligados.");
       for (const [nome, fazer] of Object.entries(avisos)) janela?.addEventListener(nome, fazer);
       janela?.addEventListener("keydown", aperta);
       janela?.addEventListener("keyup", solta);
@@ -134,7 +145,8 @@ export function usePlacar() {
     // O dedo nos controles do site, que ficam fora do quadro do jogo, também é gesto.
     for (const g of GESTOS) window.addEventListener(g, gesto, { passive: true });
     el.addEventListener("load", ouvir);
-    if (el.contentDocument?.readyState === "complete") ouvir();
+    // O jogo pode ter carregado antes deste efeito. O about:blank inicial do quadro não conta: o load ainda vem.
+    if (jogoCarregado(el)) ouvir();
     return () => {
       for (const g of GESTOS) window.removeEventListener(g, gesto);
       el.removeEventListener("load", ouvir);
