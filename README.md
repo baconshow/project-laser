@@ -2,7 +2,7 @@
 
 O Project Laser é o minigame 8-bit escondido do Brawl Stars. Este repositório é um fliperama para jogá-lo no
 navegador, em tela cheia: alavanca e botão de ataque na tela com vibração no celular, teclado no computador e um
-placar com recorde. O jogo roda do jeito que foi feito. O que está aqui é a moldura em volta dele.
+placar com recorde. A jogabilidade é a do original. O que está aqui é a moldura em volta dele.
 
 O build original traz o próprio toque do jogo. Aqui ele dá lugar a controles no estilo do Brawl, com vibração.
 
@@ -48,8 +48,7 @@ metade.
 `npm run jogo:avisos` refaz só o `main.js`, sem rede.
 
 Project Laser e Brawl Stars são da Supercell. Este projeto não tem ligação com a Supercell e não redistribui o
-jogo. Não há confirmação de que a cópia de terceiros possa ser baixada, alterada ou publicada: quem instala baixa o
-build por conta própria e responde pelo uso dele. O `npm run build` copia `public/laser` para `dist/`, então
+jogo. O `npm run build` copia `public/laser` para `dist/`, então
 publicar o `dist` publica também o jogo.
 
 ## Controles
@@ -102,8 +101,8 @@ distance.
 original build, pinned to commit `cfd2df6`, from
 [andrei-paraschiv/project-laser-game](https://github.com/andrei-paraschiv/project-laser-game) into `public/laser`
 (not committed), strips Google Analytics and adds event hooks to `main.js`. The game itself belongs to Supercell and
-is not part of this repository. This project is not affiliated with Supercell and does not redistribute the game;
-fetching and using the third-party copy is up to whoever installs it. `npm run build` copies `public/laser` into
+is not part of this repository. This project is not affiliated with Supercell and does not redistribute the game.
+`npm run build` copies `public/laser` into
 `dist/`, so deploying `dist` deploys the game too.
 
 ## Licença
