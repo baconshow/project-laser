@@ -49,6 +49,8 @@ export function Controles({ frame, ativo, fase }: { frame: RefObject<HTMLIFrameE
   const modo = modoDa(fase);
 
   // Morreu, a fase acabou ou trocou com o dedo na tela: nenhuma tecla fica presa. Ao sair da página, também.
+  // O dedo em si sai pelo pointerup, que chega mesmo com a zona apagada, ou pelo fim da captura (lostpointercapture),
+  // que o navegador sempre avisa: a vez da alavanca e do ataque nunca fica com um dedo que já saiu.
   useEffect(() => teclado.soltarTudo, [ativo, modo, teclado]);
   useEffect(() => teclado.desligar, [teclado]);
 
@@ -146,6 +148,7 @@ export function Controles({ frame, ativo, fase }: { frame: RefObject<HTMLIFrameE
         onPointerMove={moverAlavanca}
         onPointerUp={largarAlavanca}
         onPointerCancel={largarAlavanca}
+        onLostPointerCapture={largarAlavanca}
         onContextMenu={semMenu}
       >
         <div className="fliperama-alavanca" style={solta ? { left: solta.x, top: solta.y } : undefined}>
@@ -168,6 +171,7 @@ export function Controles({ frame, ativo, fase }: { frame: RefObject<HTMLIFrameE
         onPointerDown={apertarAtaque}
         onPointerUp={largarAtaque}
         onPointerCancel={largarAtaque}
+        onLostPointerCapture={largarAtaque}
         onContextMenu={semMenu}
       >
         <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden>
