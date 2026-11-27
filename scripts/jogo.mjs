@@ -3,7 +3,8 @@
 // Uso: `npm run jogo` baixa e instala. `npm run jogo:avisos` (`--instrumentar`) só refaz o main.js
 // do public/laser que já existe, sem rede. `--se-faltar` (o que o `npm install` e o `npm run dev` rodam)
 // só baixa quando o jogo não está lá, e um erro vira aviso: o resto segue sem o jogo.
-// Fonte: github.com/andrei-paraschiv/project-laser-game. O jogo é da Supercell e não entra no repositório.
+// Fonte: github.com/andrei-paraschiv/project-laser-game, uma cópia de terceiros, fixada no commit COMMIT.
+// O jogo é da Supercell e não entra no repositório.
 import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,6 +12,11 @@ import path from "node:path";
 import { comAvisos, semAvisos } from "./lib/laser-avisos.mjs";
 
 const REPO = "https://github.com/andrei-paraschiv/project-laser-game.git";
+/**
+ * O commit do build que este fliperama conhece (o do main.js de 20200825-121253). O download vem sempre dele,
+ * e não do que o repositório de terceiros tiver hoje. Para trocar de versão: mude aqui e rode `npm run jogo`.
+ */
+const COMMIT = "cfd2df6ed5af017c61174fbb418a5faf27811446";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "public", "laser");
 /**
@@ -60,7 +66,10 @@ async function instrumentar({ baixado }) {
 async function baixar() {
   const tmp = await mkdtemp(path.join(tmpdir(), "laser-"));
   try {
-    execFileSync("git", ["clone", "--depth", "1", REPO, tmp], { stdio: "inherit" });
+    // Só o commit fixado, sem histórico: um repositório vazio busca exatamente ele.
+    execFileSync("git", ["init", "--quiet", tmp], { stdio: "inherit" });
+    execFileSync("git", ["-C", tmp, "fetch", "--quiet", "--depth", "1", REPO, COMMIT], { stdio: "inherit" });
+    execFileSync("git", ["-C", tmp, "checkout", "--quiet", "FETCH_HEAD"], { stdio: "inherit" });
     await rm(OUT, { recursive: true, force: true });
     await cp(path.join(tmp, "version"), path.join(OUT, "version"), { recursive: true });
     let html = await readFile(path.join(tmp, "index.html"), "utf8");

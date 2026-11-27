@@ -22,4 +22,5 @@ SOFTWARE.
 
 This license covers only the code in this repository. The Project Laser game
 build is not included: it is downloaded at install time from a third-party
-public copy and belongs to Supercell.
+public copy and belongs to Supercell. Fetching, modifying and using that build is
+up to whoever installs it.

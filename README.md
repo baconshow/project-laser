@@ -28,23 +28,29 @@ npm install
 npm run dev
 ```
 
-O `npm install` já baixa o jogo. Sem rede, a instalação segue e a página diz como baixar depois.
+O `npm install` já baixa o jogo: ele roda o `git` e traz arquivos de um repositório de terceiros (veja abaixo),
+que a página serve e o navegador executa. Sem rede, a instalação segue e a página diz como baixar depois.
 
 ## De onde vem o jogo
 
-O build do jogo não faz parte deste repositório. `npm run jogo` clona a cópia pública do build original em
-[github.com/andrei-paraschiv/project-laser-game](https://github.com/andrei-paraschiv/project-laser-game) para
-`public/laser` (fora do git) e então:
+O build do jogo não faz parte deste repositório. `npm run jogo` (e o `npm install`, quando o jogo falta) baixa a
+cópia pública do build original mantida por terceiros em
+[github.com/andrei-paraschiv/project-laser-game](https://github.com/andrei-paraschiv/project-laser-game), sempre
+no commit `cfd2df6` (fixado em `scripts/jogo.mjs`), para `public/laser` (fora do git) e então:
 
 - tira o Google Analytics do HTML;
 - acrescenta ao `main.js` avisos por evento (início de fase, abate, batida, tempo, morte, fim), de onde saem o
   placar e a vibração, e desliga o toque próprio do jogo. A jogabilidade não muda;
 - guarda o `main.js` original em `.data/laser`, de onde a instalação sempre parte.
 
-Se o jogo mudar e algum trecho não for achado, a instalação para com erro e não grava nada pela metade.
+Se o commit fixado for trocado e algum trecho não for achado, a instalação para com erro e não grava nada pela
+metade.
 `npm run jogo:avisos` refaz só o `main.js`, sem rede.
 
-Project Laser e Brawl Stars são da Supercell. Este projeto não tem ligação com a Supercell.
+Project Laser e Brawl Stars são da Supercell. Este projeto não tem ligação com a Supercell e não redistribui o
+jogo. Não há confirmação de que a cópia de terceiros possa ser baixada, alterada ou publicada: quem instala baixa o
+build por conta própria e responde pelo uso dele. O `npm run build` copia `public/laser` para `dist/`, então
+publicar o `dist` publica também o jogo.
 
 ## Controles
 
@@ -92,10 +98,13 @@ it adds an on-screen joystick that spawns under your thumb, an attack button and
 desktop you play with the arrow keys and space. A score bar with a local high score tracks kills, misses and
 distance.
 
-`npm install && npm run dev` is all it takes: the install step fetches the original public build from
+`npm install && npm run dev` is all it takes: the install step runs `git` to fetch a third-party public copy of the
+original build, pinned to commit `cfd2df6`, from
 [andrei-paraschiv/project-laser-game](https://github.com/andrei-paraschiv/project-laser-game) into `public/laser`
 (not committed), strips Google Analytics and adds event hooks to `main.js`. The game itself belongs to Supercell and
-is not part of this repository. This project is not affiliated with Supercell.
+is not part of this repository. This project is not affiliated with Supercell and does not redistribute the game;
+fetching and using the third-party copy is up to whoever installs it. `npm run build` copies `public/laser` into
+`dist/`, so deploying `dist` deploys the game too.
 
 ## Licença
 
