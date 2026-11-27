@@ -1,5 +1,5 @@
 // Pontos do Project Laser. O jogo não conta nada: ele avisa o que acontece por eventos na janela
-// (laser:inicio, abate, passou, tempo, morte, fim), postos por scripts/laser.mjs, e a conta é esta.
+// (laser:inicio, abate, passou, tempo, morte, fim), postos por scripts/lib/laser-avisos.mjs, e a conta é esta.
 
 const PONTOS: Record<string, number> = {
   enemy_chicken_ship: 100,
